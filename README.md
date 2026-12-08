@@ -1,4 +1,8 @@
-# Kling 5.0 / Kling 5 API — Python, Node.js & cURL Client + Examples (by BeatAPI)
+<p align="center">
+  <img src="assets/banner.svg" alt="Kling 5.0 / Kling 5 API Starter Kit by BeatAPI" width="100%" />
+</p>
+
+# Kling 5.0 / Kling 5 API — Python, Node.js, TypeScript & cURL Client (by BeatAPI)
 
 [![CI](https://github.com/BeatAPI/kling-5-api/actions/workflows/ci.yml/badge.svg)](https://github.com/BeatAPI/kling-5-api/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/BeatAPI/kling-5-api?style=flat-square&color=1258ff)](https://github.com/BeatAPI/kling-5-api/releases)
@@ -18,11 +22,11 @@ Zero-dependency **Python 3**, **Node.js 20+**, and **cURL** starter kit plus a l
 
 ```mermaid
 flowchart LR
-  A["Python / Node.js / cURL App"] --> B["BeatAPI Kling 5 Starter Client"]
+  A["Python / Node.js / TypeScript / cURL App"] --> B["BeatAPI Kling 5 Starter Client"]
   B -->|"Optional local media"| C["POST /v1/files"]
   C -->|"Public HTTPS URL"| B
   B -->|"Idempotency-Key + model=kling-v4"| D["POST /v1/videos/tasks"]
-  D -->|"task_id"| E["Poll GET /v1/tasks/{id}"]
+  D -->|"task_id"| E["Poll GET /v1/tasks/{id} or Webhook"]
   E -->|"succeeded"| F["MP4 Video URL + Usage Receipt"]
   E -->|"failed / moderated"| G["100% Automatic Refund"]
 ```
@@ -34,6 +38,8 @@ flowchart LR
 - [`examples/image_to_video.py`](examples/image_to_video.py) — Animate a first frame into video.
 - [`examples/reference_to_video.py`](examples/reference_to_video.py) — Reference-guided video generation.
 - [`node/quickstart.mjs`](node/quickstart.mjs) & [`node/poll.mjs`](node/poll.mjs) — Zero-dependency Node.js 20+ ESM scripts.
+- [`typescript/client.ts`](typescript/client.ts) — Strictly typed zero-dependency TypeScript client for Next.js, Express, and Workers.
+- [`examples/webhook_handler.mjs`](examples/webhook_handler.mjs) — Production webhook receiver for `callback_url` async delivery.
 - [`curl/examples.sh`](curl/examples.sh) — Direct REST cURL commands with `Idempotency-Key`.
 - [`scripts/estimate-cost.mjs`](scripts/estimate-cost.mjs) — Offline USD cost estimator (no API key needed).
 
@@ -131,6 +137,22 @@ To switch models—including moving to a new release on Day 0 without touching c
 BEATAPI_MODEL=kling-v4-flash python3 examples/text_to_video.py
 ```
 
+## Production Prompt & Workflow Cookbook (Kling v4 / Kling 5 Watchlist)
+
+Live `kling-v4` stands out for **physical motion realism**, **up to 10 keyframe references**, and **bundled native audio**:
+
+### Recipe 1: Multi-Keyframe Storyboard Continuity
+- Supply sequential keyframe URLs via `images` (up to 10) and describe the camera arc between beats:
+  > *"Smooth crane movement transitioning from the wide harbor establishing keyframe into a tight portrait of the captain stepping onto the wet deck, authentic gull cries and harbor bell."*
+- **Critical Contract Rule:** When passing `images` to `kling-v4`, **omit `aspect_ratio`** (the gateway derives framing from the input image; our clients strip it automatically so you never hit HTTP 422).
+
+### Recipe 2: Subject + Voice Anchoring (`@image_1`, `@video_1`, `@voice_1`)
+- Kling v4 uses underscore citation tags (`@image_1`, `@video_1`, `@voice_1`) rather than unseparated indices:
+  > *"Keep the chef from `@image_1` plating pasta in a warm trattoria kitchen, matching the handheld push-in of `@video_1` and spoken cadence of `@voice_1`."*
+
+### Recipe 3: Flash-First Rapid Prototyping
+- Draft motion timing at `kling-v4-flash` 720p (**$0.0799/sec**, nearly half the cost of standard `kling-v4` 720p at `$0.15/sec`), then upgrade hero clips to `kling-v4` 1080p.
+
 ## Live Gateway Contract & Practical Notes
 
 - **Gateway Base URL:** `https://api.beatapi.io`
@@ -170,8 +192,8 @@ Yes. Live `kling-v4` accepts up to **10 reference images**, **5 reference videos
 ### 5. Do I get charged if a generation fails or hits content moderation?
 No. BeatAPI automatically refunds 100% of the task charge when a job ends in `failed` or `canceled` status, and every `POST` request includes an `Idempotency-Key` to prevent duplicate billing on network retries.
 
-### 6. Do I need to install third-party SDKs to run the Python or Node.js examples?
-No. Both the Python 3 scripts (`urllib.request`) and Node.js 20+ scripts (native `fetch`) use zero external packages, so you can clone the repo and run them immediately.
+### 6. Do I need to install third-party SDKs to run the Python, Node.js, or TypeScript examples?
+No. The Python 3 scripts (`urllib.request`), Node.js 20+ scripts (native `fetch`), and strict TypeScript client all use zero external runtime packages, so you can clone the repo and integrate immediately.
 
 ## Running Tests
 
