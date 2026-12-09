@@ -46,7 +46,7 @@ export class BeatApiKling5Client {
     this.baseUrl = (options.baseUrl ?? process.env.BEATAPI_BASE_URL ?? 'https://api.beatapi.io').replace(/\/+$/, '');
     this.defaultModel = (options.defaultModel ?? process.env.BEATAPI_MODEL ?? "kling-v4").trim();
     if (!this.apiKey) {
-      throw new BeatApiError('Set BEATAPI_API_KEY from https://beatapi.io/dashboard/api-keys', 401, 'missing_api_key');
+      throw new BeatApiError('Set BEATAPI_API_KEY from https://beatapi.io/dashboard/apikeys', 401, 'missing_api_key');
     }
   }
 
